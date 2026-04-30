@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}Students – EduPredict AI{% endblock %}
+
+{% block extra_head %}
+<style>
+.filter-bar {
+  display: flex; gap: 1rem; flex-wrap: wrap;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; padding: 1rem 1.25rem; margin-bottom: 1.5rem;
+  align-items: flex-end;
+}
+.filter-bar .form-group { margin: 0; flex: 1; min-width: 150px; }
+.filter-bar label { margin-bottom: .3rem; }
+.filter-bar input, .filter-bar select { padding: .5rem .8rem; }
+
+.risk-dot { width:10px; height:10px; border-radius:50%; display:inline-block; margin-right:.4rem; }
+.dot-pass { background: var(--green); }
+.dot-fail { background: var(--red); }
+
+.grade-pill {
+  display:inline-block; padding:.15rem .55rem; border-radius:6px;
+  font-weight:700; font-size:.82rem;
+}
+.g-A { background:rgba(16,185,129,.15); color:#10b981; }
+.g-B { background:rgba(59,130,246,.15); color:#3b82f6; }
+.g-C { background:rgba(245,158,11,.15); color:#f59e0b; }
+.g-D { background:rgba(249,115,22,.15); color:#f97316; }
+.g-F { background:rgba(239,68,68,.15);  color:#ef4444; }
+
+.pagination { display:flex; gap:.4rem; justify-content:center; margin-top:1.5rem; flex-wrap:wrap; }
+.page-btn {
+  padding:.4rem .85rem; border-radius:8px;
+  border:1px solid var(--border); background:transparent;
+  color:var(--muted); cursor:pointer; font-size:.85rem;
+  text-decoration:none; transition:all .2s;
+}
+.page-btn:hover { border-color:var(--accent); color:var(--accent); }
+.page-btn.current { background:var(--accent); color:#fff; border-color:var(--accent); }
+
+.summary-bar {
+  display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem;
+}
+.summary-chip {
+  padding: .3rem .85rem; border-radius: 99px; font-size: .8rem; font-weight: 600;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container page">
+  <div class="page-header fade-up">
+    <h1>👥 Student Records</h1>
+    <p>Browse model predictions for all {{ total or 0 }} test-set students. Search, filter by grade or risk.</p>
+  </div>
+
+  <!-- Filter Bar -->
+  <form method="GET" action="/students">
+    <div class="filter-bar fade-up delay-1">
+      <div class="form-group">
+        <label>🔍 Search by ID</label>
+        <input type="text" name="search" placeholder="e.g. STU0042" value="{{ search }}"/>
+      </div>
+      <div class="form-group">
+        <label>Grade Filter</label>
+        <select name="grade">
+          <option value="">All Grades</option>
+          {% for g in ['A','B','C','D','F'] %}
+          <option value="{{ g }}" {% if grade_f==g %}selected{% endif %}>Grade {{ g }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Risk Filter</label>
+        <select name="risk">
+          <option value="">All Students</option>
+          <option value="at_risk" {% if risk_f=='at_risk' %}selected{% endif %}>⚠️ At Risk (Fail)</option>
+          <option value="safe"    {% if risk_f=='safe'    %}selected{% endif %}>✅ Safe (Pass)</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary">Apply</button>
+      <a href="/students" class="btn btn-outline">Reset</a>
+    </div>
+  </form>
+
+  {% if students %}
+  <div class="summary-bar fade-up">
+    <span class="summary-chip badge-info">Showing {{ students|length }} of {{ total }} students</span>
+    {% if grade_f %}<span class="summary-chip badge-info">Grade: {{ grade_f }}</span>{% endif %}
+    {% if risk_f == 'at_risk' %}<span class="summary-chip badge-danger">At Risk only</span>{% endif %}
+    {% if risk_f == 'safe' %}<span class="summary-chip badge-success">Safe only</span>{% endif %}
+  </div>
+
+  <div class="table-wrap fade-up delay-2">
+    <table>
+      <thead>
+        <tr>
+          <th>Student ID</th>
+          <th>Pred. Grade</th>
+          <th>Actual Grade</th>
+          <th>Pred. Score</th>
+          <th>Status</th>
+          <th>Study Hrs</th>
+          <th>Attendance</th>
+          <th>Prev GPA</th>
+          <th>Quiz Avg</th>
+          <th>Stress</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in students %}
+        <tr>
+          <td><code style="color:var(--accent)">{{ s.student_id }}</code></td>
+          <td><span class="grade-pill g-{{ s.predicted_grade }}">{{ s.predicted_grade }}</span></td>
+          <td><span class="grade-pill g-{{ s.actual_grade }}">{{ s.actual_grade }}</span></td>
+          <td><strong>{{ s.predicted_score }}</strong></td>
+          <td>
+            <span class="risk-dot {{ 'dot-pass' if s.predicted_pass else 'dot-fail' }}"></span>
+            {{ 'Pass' if s.predicted_pass else 'Fail' }}
+          </td>
+          <td>{{ s.study_hours }}</td>
+          <td>{{ s.attendance_pct }}%</td>
+          <td>{{ s.prev_gpa }}</td>
+          <td>{{ s.quiz_avg }}</td>
+          <td>
+            {% if s.stress_level >= 8 %}
+              <span style="color:var(--red)">{{ s.stress_level }} 🔴</span>
+            {% elif s.stress_level >= 5 %}
+              <span style="color:var(--yellow)">{{ s.stress_level }} 🟡</span>
+            {% else %}
+              <span style="color:var(--green)">{{ s.stress_level }} 🟢</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  {% if pages > 1 %}
+  <div class="pagination">
+    {% if page > 1 %}
+      <a class="page-btn" href="/students?page={{ page-1 }}&search={{ search }}&grade={{ grade_f }}&risk={{ risk_f }}">← Prev</a>
+    {% endif %}
+    {% for p in range(1, pages+1) %}
+      {% if p == page %}
+        <span class="page-btn current">{{ p }}</span>
+      {% elif p <= 3 or p >= pages-2 or (p >= page-2 and p <= page+2) %}
+        <a class="page-btn" href="/students?page={{ p }}&search={{ search }}&grade={{ grade_f }}&risk={{ risk_f }}">{{ p }}</a>
+      {% elif p == 4 or p == pages-3 %}
+        <span class="page-btn" style="cursor:default">…</span>
+      {% endif %}
+    {% endfor %}
+    {% if page < pages %}
+      <a class="page-btn" href="/students?page={{ page+1 }}&search={{ search }}&grade={{ grade_f }}&risk={{ risk_f }}">Next →</a>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% else %}
+  <div class="card" style="text-align:center; padding:3rem;">
+    <div style="font-size:3rem; margin-bottom:1rem;">🔍</div>
+    <p style="font-family:'Syne',sans-serif; font-weight:700;">No students found</p>
+    <p class="text-muted">Try changing your search or filter, or <a href="/students" style="color:var(--accent)">reset filters</a>.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

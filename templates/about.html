@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+{% block title %}About – EduPredict AI{% endblock %}
+
+{% block extra_head %}
+<style>
+.about-hero {
+  background: linear-gradient(135deg, rgba(79,142,247,.08), rgba(124,58,237,.08));
+  border: 1px solid var(--border); border-radius: 20px;
+  padding: 3rem 2rem; text-align:center; margin-bottom: 3rem;
+}
+.about-hero h1 { font-family:'Syne',sans-serif; font-weight:800; font-size:2.2rem; margin-bottom:1rem; }
+.about-hero p  { color:var(--muted); max-width:600px; margin:0 auto; line-height:1.8; }
+
+.section { margin-bottom: 3rem; }
+.section h2 { font-family:'Syne',sans-serif; font-weight:700; font-size:1.4rem; margin-bottom:1.25rem;
+              display:flex; align-items:center; gap:.6rem; }
+
+.tech-stack { display:grid; grid-template-columns:repeat(auto-fill, minmax(200px,1fr)); gap:1rem; }
+.tech-item {
+  background:var(--card); border:1px solid var(--border); border-radius:12px;
+  padding:1rem 1.25rem;
+  display:flex; align-items:center; gap:.75rem;
+  transition: border-color .2s;
+}
+.tech-item:hover { border-color:var(--accent); }
+.tech-icon { font-size:1.5rem; }
+.tech-info h4 { font-size:.9rem; font-weight:700; }
+.tech-info p  { font-size:.78rem; color:var(--muted); }
+
+.timeline { position:relative; padding-left:2rem; }
+.timeline::before {
+  content:""; position:absolute; left:.5rem; top:0; bottom:0;
+  width:2px; background:linear-gradient(var(--accent), var(--accent2));
+  border-radius:99px;
+}
+.tl-item { position:relative; margin-bottom:1.5rem; }
+.tl-dot {
+  position:absolute; left:-1.65rem; top:.2rem;
+  width:12px; height:12px; border-radius:50%;
+  background:var(--accent); border:2px solid var(--bg);
+}
+.tl-item h4 { font-weight:700; font-size:.95rem; margin-bottom:.3rem; }
+.tl-item p  { color:var(--muted); font-size:.88rem; }
+
+.feature-list li {
+  padding:.4rem 0; border-bottom:1px solid var(--border);
+  font-size:.9rem; display:flex; align-items:center; gap:.6rem;
+}
+.feature-list li:last-child { border-bottom:none; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container page">
+  <div class="about-hero fade-up">
+    <h1>🎓 About EduPredict AI</h1>
+    <p>
+      A complete machine-learning system for predicting student academic performance using
+      13 behavioural and academic features, built with Python, scikit-learn, and Flask.
+      Designed as a placement-ready portfolio project.
+    </p>
+  </div>
+
+  <!-- What is it -->
+  <div class="section fade-up delay-1">
+    <h2>📖 What is Student Performance Prediction?</h2>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Simple Explanation</div>
+        <p style="color:var(--muted); font-size:.92rem; line-height:1.8;">
+          Think of it like a doctor who reviews your health history and warns you <em>before</em> you get sick.
+          This system looks at a student's study habits, attendance, quiz scores, and lifestyle — then predicts
+          whether they will pass or fail, and <em>why</em>.
+        </p>
+      </div>
+      <div class="card">
+        <div class="card-title">Technical Explanation</div>
+        <p style="color:var(--muted); font-size:.92rem; line-height:1.8;">
+          A supervised ML pipeline with a multi-class Random Forest classifier (A/B/C/D/F),
+          a binary pass/fail classifier, and a regression model for predicted score.
+          Features include attendance, GPA, quiz/assignment averages, sleep, stress, and socioeconomic indicators.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- How it's used -->
+  <div class="section fade-up delay-2">
+    <h2>🏫 How Schools & EdTech Use This</h2>
+    <div class="card">
+      <ul class="feature-list" style="list-style:none; padding:0;">
+        <li>⚠️ <strong>Early Warning Systems</strong> — Flag at-risk students before mid-term exams</li>
+        <li>🎯 <strong>Personalized Learning</strong> — Adapt course content to each student's predicted weakness</li>
+        <li>🚪 <strong>Dropout Prevention</strong> — Identify students likely to leave and trigger counseling</li>
+        <li>📊 <strong>Institutional Analytics</strong> — Grade distribution trends, attendance correlation reports</li>
+        <li>🤝 <strong>Parent & Teacher Dashboards</strong> — Communicate risk scores and action plans</li>
+        <li>💡 <strong>Curriculum Design</strong> — Understand which features most affect outcomes</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Tech Stack -->
+  <div class="section fade-up delay-1">
+    <h2>🛠️ Tech Stack</h2>
+    <div class="tech-stack">
+      <div class="tech-item"><div class="tech-icon">🐍</div><div class="tech-info"><h4>Python 3.10+</h4><p>Core language</p></div></div>
+      <div class="tech-item"><div class="tech-icon">🤖</div><div class="tech-info"><h4>scikit-learn</h4><p>ML models</p></div></div>
+      <div class="tech-item"><div class="tech-icon">🐼</div><div class="tech-info"><h4>Pandas / NumPy</h4><p>Data processing</p></div></div>
+      <div class="tech-item"><div class="tech-icon">📊</div><div class="tech-info"><h4>Matplotlib / Seaborn</h4><p>Visualisation</p></div></div>
+      <div class="tech-item"><div class="tech-icon">🌐</div><div class="tech-info"><h4>Flask</h4><p>Web framework</p></div></div>
+      <div class="tech-item"><div class="tech-icon">💾</div><div class="tech-info"><h4>Joblib</h4><p>Model persistence</p></div></div>
+      <div class="tech-item"><div class="tech-icon">🎨</div><div class="tech-info"><h4>Jinja2</h4><p>Templating</p></div></div>
+      <div class="tech-item"><div class="tech-icon">📦</div><div class="tech-info"><h4>Synthetic Data</h4><p>NumPy simulation</p></div></div>
+    </div>
+  </div>
+
+  <!-- ML Pipeline -->
+  <div class="section fade-up delay-2">
+    <h2>⚙️ ML Pipeline</h2>
+    <div class="card">
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <h4>1. Data Generation</h4>
+          <p>1,000 synthetic student records with 13 realistic features generated using NumPy with controlled correlations.</p>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <h4>2. Preprocessing</h4>
+          <p>Label encoding for gender, feature clipping, train/test split (80/20), stratified sampling.</p>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <h4>3. EDA</h4>
+          <p>Grade distribution, score histogram, correlation heatmap, scatter plots — all auto-generated.</p>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <h4>4. Model Training</h4>
+          <p>3 models: RF grade classifier (A-F), RF pass/fail binary, RF score regressor. Also GradientBoosting for comparison.</p>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <h4>5. Evaluation</h4>
+          <p>Accuracy, AUC, MAE, R², confusion matrices, classification reports per grade class.</p>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <h4>6. Deployment</h4>
+          <p>Flask web app with interactive predict form, analytics dashboard, student browser, and JSON API.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interview Prep -->
+  <div class="section fade-up delay-3">
+    <h2>💼 Interview Preparation</h2>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Common Interview Questions</div>
+        <ul class="feature-list" style="list-style:none; padding:0;">
+          <li>❓ Why Random Forest over Logistic Regression?</li>
+          <li>❓ How do you handle class imbalance?</li>
+          <li>❓ What is AUC-ROC and why does it matter?</li>
+          <li>❓ How would you handle real-world noisy data?</li>
+          <li>❓ Explain feature importance in Random Forest</li>
+          <li>❓ How would you scale this to 100,000 students?</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title">Key Talking Points</div>
+        <ul class="feature-list" style="list-style:none; padding:0;">
+          <li>✅ End-to-end ML pipeline with deployment</li>
+          <li>✅ Multiple model comparison (RF vs GB)</li>
+          <li>✅ Both classification and regression</li>
+          <li>✅ REST API for integration</li>
+          <li>✅ Synthetic data with realistic correlations</li>
+          <li>✅ Actionable business output (interventions)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- API docs -->
+  <div class="section fade-up">
+    <h2>🔗 API Reference</h2>
+    <div class="card">
+      <div class="card-title">POST /api/predict</div>
+      <pre style="background:var(--surface); padding:1rem; border-radius:10px; font-size:.82rem; overflow-x:auto; color:var(--green);">curl -X POST http://localhost:5000/api/predict \
+  -H "Content-Type: application/json" \
+  -d '{
+    "study_hours": 6,
+    "attendance_pct": 85,
+    "prev_gpa": 7.5,
+    "quiz_avg": 72,
+    "assignment_avg": 78,
+    "participation": 6,
+    "sleep_hours": 7,
+    "stress_level": 4,
+    "internet_access": 1,
+    "part_time_job": 0,
+    "family_support": 4,
+    "extra_curricular": 1,
+    "gender": "Male"
+  }'</pre>
+      <div class="card-title mt-2">GET /api/metrics</div>
+      <p class="text-muted text-sm">Returns model performance metrics as JSON.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

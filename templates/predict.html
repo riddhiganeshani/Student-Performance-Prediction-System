@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+{% block title %}Predict – EduPredict AI{% endblock %}
+
+{% block extra_head %}
+<style>
+.predict-layout {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start;
+}
+@media(max-width:900px){ .predict-layout { grid-template-columns:1fr; } }
+
+.result-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 2rem; position: sticky; top: 80px;
+}
+.result-grade {
+  font-family:'Syne',sans-serif; font-weight:800; font-size:5rem;
+  text-align:center; line-height:1;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.result-score {
+  text-align:center; font-size:1.1rem; color:var(--muted); margin-top:.5rem;
+}
+.risk-badge {
+  display:block; text-align:center;
+  padding: .5rem; border-radius:10px; font-weight:700; font-size:.95rem;
+  margin: 1rem 0;
+}
+.risk-danger  { background:rgba(239,68,68,.15);  color:#ef4444; border:1px solid rgba(239,68,68,.3); }
+.risk-warning { background:rgba(245,158,11,.15); color:#f59e0b; border:1px solid rgba(245,158,11,.3); }
+.risk-success { background:rgba(16,185,129,.15); color:#10b981; border:1px solid rgba(16,185,129,.3); }
+
+.prob-row { display:flex; justify-content:space-between; align-items:center; margin:.4rem 0; }
+.prob-row span:first-child { font-size:.82rem; color:var(--muted); width:28px; }
+.prob-row .bar-wrap { flex:1; margin:0 .6rem; }
+.prob-pct { font-size:.8rem; width:42px; text-align:right; color:var(--muted); }
+
+.intervention-list { margin-top:1rem; }
+.intervention-item {
+  padding:.6rem .9rem; border-radius:10px;
+  background:var(--surface); border:1px solid var(--border);
+  margin:.4rem 0; font-size:.88rem;
+}
+
+.empty-result {
+  text-align:center; padding:3rem 1rem; color:var(--muted);
+}
+.empty-result .big { font-size:4rem; margin-bottom:1rem; }
+
+.form-section-title {
+  font-family:'Syne',sans-serif; font-weight:700; font-size:.88rem;
+  text-transform:uppercase; letter-spacing:.07em; color:var(--accent);
+  margin-bottom:1rem; margin-top:1.5rem; padding-bottom:.5rem;
+  border-bottom:1px solid var(--border);
+}
+.form-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container page">
+  <div class="page-header fade-up">
+    <h1>🎯 Student Performance Predictor</h1>
+    <p>Enter student details to predict grade, pass/fail probability, and get personalised interventions.</p>
+  </div>
+
+  {% if error %}
+  <div class="alert alert-danger mb-2">⚠️ {{ error }}</div>
+  {% endif %}
+
+  <div class="predict-layout">
+    <!-- FORM -->
+    <div class="card fade-up delay-1">
+      <form method="POST" action="/predict">
+        <div class="form-section-title">📚 Academic Performance</div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label>Study Hours / Day</label>
+            <input type="number" name="study_hours" step="0.1" min="0" max="12"
+                   value="{{ request.form.study_hours or '5' }}" required/>
+          </div>
+          <div class="form-group">
+            <label>Attendance %</label>
+            <input type="number" name="attendance_pct" step="0.1" min="0" max="100"
+                   value="{{ request.form.attendance_pct or '75' }}" required/>
+          </div>
+          <div class="form-group">
+            <label>Previous GPA (0–10)</label>
+            <input type="number" name="prev_gpa" step="0.1" min="0" max="10"
+                   value="{{ request.form.prev_gpa or '6.5' }}" required/>
+          </div>
+          <div class="form-group">
+            <label>Quiz Average (0–100)</label>
+            <input type="number" name="quiz_avg" step="0.1" min="0" max="100"
+                   value="{{ request.form.quiz_avg or '65' }}" required/>
+          </div>
+          <div class="form-group">
+            <label>Assignment Average (0–100)</label>
+            <input type="number" name="assignment_avg" step="0.1" min="0" max="100"
+                   value="{{ request.form.assignment_avg or '70' }}" required/>
+          </div>
+          <div class="form-group">
+            <label>Class Participation (0–10)</label>
+            <input type="number" name="participation" step="1" min="0" max="10"
+                   value="{{ request.form.participation or '5' }}" required/>
+          </div>
+        </div>
+
+        <div class="form-section-title">🧠 Lifestyle & Wellbeing</div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label>Sleep Hours / Night</label>
+            <input type="number" name="sleep_hours" step="0.1" min="3" max="12"
+                   value="{{ request.form.sleep_hours or '7' }}" required/>
+          </div>
+          <div class="form-group">
+            <label>Stress Level (1–10)</label>
+            <input type="number" name="stress_level" step="1" min="1" max="10"
+                   value="{{ request.form.stress_level or '4' }}" required/>
+          </div>
+          <div class="form-group">
+            <label>Family Support (1–5)</label>
+            <input type="number" name="family_support" step="1" min="1" max="5"
+                   value="{{ request.form.family_support or '3' }}" required/>
+          </div>
+          <div class="form-group">
+            <label>Gender</label>
+            <select name="gender">
+              <option {% if request.form.get('gender','Male')=='Male' %}selected{% endif %}>Male</option>
+              <option {% if request.form.get('gender')=='Female' %}selected{% endif %}>Female</option>
+              <option {% if request.form.get('gender')=='Other' %}selected{% endif %}>Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-section-title">🔧 Other Factors</div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label>Internet Access at Home</label>
+            <select name="internet_access">
+              <option value="1" {% if request.form.get('internet_access','1')=='1' %}selected{% endif %}>Yes</option>
+              <option value="0" {% if request.form.get('internet_access')=='0' %}selected{% endif %}>No</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Part-Time Job</label>
+            <select name="part_time_job">
+              <option value="0" {% if request.form.get('part_time_job','0')=='0' %}selected{% endif %}>No</option>
+              <option value="1" {% if request.form.get('part_time_job')=='1' %}selected{% endif %}>Yes</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Extra-Curricular Activities</label>
+            <select name="extra_curricular">
+              <option value="0" {% if request.form.get('extra_curricular','0')=='0' %}selected{% endif %}>No</option>
+              <option value="1" {% if request.form.get('extra_curricular')=='1' %}selected{% endif %}>Yes</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; margin-top:1rem; padding:.8rem;">
+          🚀 Predict Performance
+        </button>
+      </form>
+    </div>
+
+    <!-- RESULT -->
+    <div class="result-card fade-up delay-2">
+      {% if result %}
+        <div class="result-grade">{{ result.grade }}</div>
+        <div class="result-score">Predicted Score: <strong>{{ result.score }}</strong> / 100</div>
+
+        <span class="risk-badge risk-{{ result.risk_color }}">
+          {% if result.risk_color=='danger' %}🔴{% elif result.risk_color=='warning' %}🟡{% else %}🟢{% endif %}
+          {{ result.risk }}
+        </span>
+
+        <div style="display:flex; gap:1rem; justify-content:center; margin:.75rem 0; flex-wrap:wrap;">
+          <div style="text-align:center;">
+            <div style="font-size:1.4rem; font-weight:800; color:{% if result.pass %}var(--green){% else %}var(--red){% endif %}">
+              {% if result.pass %}✅ PASS{% else %}❌ FAIL{% endif %}
+            </div>
+            <div class="text-muted text-sm">Pass probability: {{ result.pass_proba }}%</div>
+          </div>
+        </div>
+
+        <!-- Pass probability bar -->
+        <div class="mb-2">
+          <div style="display:flex; justify-content:space-between; font-size:.82rem; color:var(--muted); margin-bottom:.4rem;">
+            <span>Pass Probability</span><span>{{ result.pass_proba }}%</span>
+          </div>
+          <div class="progress">
+            <div class="progress-fill"
+                 style="width:{{ result.pass_proba }}%;
+                        background: {% if result.pass_proba >= 60 %}var(--green){% elif result.pass_proba >= 40 %}var(--yellow){% else %}var(--red){% endif %};">
+            </div>
+          </div>
+        </div>
+
+        <!-- Per-grade probabilities -->
+        <div class="card-title" style="margin-top:1.25rem;">Grade Probabilities</div>
+        {% set grade_names = ['F','D','C','B','A'] %}
+        {% for g, p, i in [('F', result.grade_proba[0], 0), ('D', result.grade_proba[1], 1), ('C', result.grade_proba[2], 2), ('B', result.grade_proba[3], 3), ('A', result.grade_proba[4], 4)] %}
+        <div class="prob-row">
+          <span>{{ g }}</span>
+          <div class="bar-wrap">
+            <div class="progress">
+              <div class="progress-fill" style="width:{{ p }}%; background:{% if i==0 %}#ef4444{% elif i==1 %}#f97316{% elif i==2 %}#f59e0b{% elif i==3 %}#3b82f6{% else %}#10b981{% endif %};"></div>
+            </div>
+          </div>
+          <span class="prob-pct">{{ p }}%</span>
+        </div>
+        {% endfor %}
+
+        <!-- Interventions -->
+        <div class="card-title" style="margin-top:1.25rem;">📋 Recommendations</div>
+        <div class="intervention-list">
+          {% for item in result.interventions %}
+          <div class="intervention-item">{{ item }}</div>
+          {% endfor %}
+        </div>
+
+      {% else %}
+        <div class="empty-result">
+          <div class="big">🎓</div>
+          <p style="font-family:'Syne',sans-serif; font-weight:700; font-size:1.1rem; margin-bottom:.5rem;">No Prediction Yet</p>
+          <p>Fill in the student's details on the left and click <strong>Predict Performance</strong>.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

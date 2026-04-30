@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}EduPredict AI{% endblock %}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:       #0a0e1a;
+      --surface:  #111827;
+      --card:     #1a2235;
+      --border:   #2a3a55;
+      --accent:   #4f8ef7;
+      --accent2:  #7c3aed;
+      --green:    #10b981;
+      --yellow:   #f59e0b;
+      --red:      #ef4444;
+      --text:     #e8edf8;
+      --muted:    #8899bb;
+      --glow:     0 0 40px rgba(79,142,247,.18);
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    html { scroll-behavior:smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(10,14,26,.92);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px;
+    }
+    .nav-brand {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800; font-size: 1.3rem;
+      color: var(--accent);
+      text-decoration: none;
+      display: flex; align-items: center; gap: .5rem;
+    }
+    .nav-brand span { color: var(--text); }
+    .nav-links { display:flex; gap: .2rem; }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      padding: .45rem .9rem;
+      border-radius: 8px;
+      font-size: .88rem; font-weight: 500;
+      transition: all .2s;
+    }
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--text);
+      background: var(--card);
+    }
+    .nav-links a.active { color: var(--accent); }
+
+    /* ── LAYOUT ── */
+    .container { max-width: 1280px; margin: 0 auto; padding: 0 2rem; }
+    .page { padding: 2.5rem 0 4rem; }
+
+    /* ── CARDS ── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+    }
+    .card-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700; font-size: 1rem;
+      color: var(--text); margin-bottom: .75rem;
+      display: flex; align-items: center; gap: .5rem;
+    }
+
+    /* ── METRIC CHIPS ── */
+    .metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap: 1rem; }
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem 1.5rem;
+      position: relative; overflow: hidden;
+    }
+    .metric-card::before {
+      content: "";
+      position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+    }
+    .metric-label { font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+    .metric-value { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 2rem; color: var(--text); margin-top: .2rem; }
+    .metric-sub   { font-size: .78rem; color: var(--muted); }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-flex; align-items: center; gap: .4rem;
+      padding: .6rem 1.4rem;
+      border-radius: 10px; border: none; cursor: pointer;
+      font-family: 'DM Sans', sans-serif; font-size: .9rem; font-weight: 600;
+      text-decoration: none; transition: all .2s;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #3a7ef5; box-shadow: 0 4px 20px rgba(79,142,247,.4); }
+    .btn-outline { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
+    .btn-outline:hover { background: var(--accent); color: #fff; }
+
+    /* ── BADGE ── */
+    .badge {
+      display: inline-block; padding: .2rem .65rem;
+      border-radius: 99px; font-size: .75rem; font-weight: 600;
+    }
+    .badge-success { background: rgba(16,185,129,.15); color: var(--green); }
+    .badge-danger  { background: rgba(239,68,68,.15);  color: var(--red); }
+    .badge-warning { background: rgba(245,158,11,.15); color: var(--yellow); }
+    .badge-info    { background: rgba(79,142,247,.15); color: var(--accent); }
+
+    /* ── TABLES ── */
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; }
+    thead { background: var(--surface); }
+    th { padding: .75rem 1rem; text-align:left; font-size:.8rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); font-weight:600; }
+    td { padding: .7rem 1rem; border-top: 1px solid var(--border); font-size:.88rem; }
+    tr:hover td { background: rgba(79,142,247,.05); }
+
+    /* ── FORMS ── */
+    .form-group { margin-bottom: 1.2rem; }
+    label { display:block; font-size:.85rem; font-weight:600; color:var(--muted); margin-bottom:.4rem; }
+    input, select {
+      width: 100%;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      padding: .65rem 1rem;
+      font-size:.9rem; font-family:'DM Sans',sans-serif;
+      transition: border-color .2s;
+    }
+    input:focus, select:focus { outline:none; border-color: var(--accent); }
+
+    /* ── PROGRESS BAR ── */
+    .progress { background: var(--surface); border-radius: 99px; height: 8px; overflow: hidden; }
+    .progress-fill { height:100%; border-radius:99px; transition: width .6s ease; }
+
+    /* ── ALERTS ── */
+    .alert { padding:.9rem 1.2rem; border-radius:12px; margin-bottom:1rem; font-size:.9rem; }
+    .alert-danger  { background:rgba(239,68,68,.12);  border:1px solid rgba(239,68,68,.3);  color:#fca5a5; }
+    .alert-success { background:rgba(16,185,129,.12); border:1px solid rgba(16,185,129,.3); color:#6ee7b7; }
+    .alert-warning { background:rgba(245,158,11,.12); border:1px solid rgba(245,158,11,.3); color:#fcd34d; }
+
+    /* ── PAGE HEADER ── */
+    .page-header { margin-bottom: 2rem; }
+    .page-header h1 { font-family:'Syne',sans-serif; font-weight:800; font-size:2rem; }
+    .page-header p  { color:var(--muted); margin-top:.4rem; }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: .82rem;
+    }
+
+    /* ── UTILS ── */
+    .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:1.5rem; }
+    .grid-3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1.5rem; }
+    .flex   { display:flex; }
+    .gap-1  { gap:.5rem; }
+    .gap-2  { gap:1rem; }
+    .mb-1   { margin-bottom:.5rem; }
+    .mb-2   { margin-bottom:1rem; }
+    .mb-3   { margin-bottom:1.5rem; }
+    .mt-2   { margin-top:1rem; }
+    .text-muted { color:var(--muted); }
+    .text-sm    { font-size:.85rem; }
+    .font-bold  { font-weight:700; }
+    .text-center { text-align:center; }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(20px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    .fade-up { animation: fadeUp .5s ease forwards; }
+    .delay-1 { animation-delay:.1s; opacity:0; }
+    .delay-2 { animation-delay:.2s; opacity:0; }
+    .delay-3 { animation-delay:.3s; opacity:0; }
+
+    @media(max-width:640px){
+      nav { padding:0 1rem; }
+      .nav-links a { padding:.4rem .6rem; font-size:.8rem; }
+      .container { padding:0 1rem; }
+      .metric-value { font-size:1.5rem; }
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+<nav>
+  <a class="nav-brand" href="/">🎓 <span>EduPredict</span> AI</a>
+  <div class="nav-links">
+    <a href="/" {% if request.path=='/' %}class="active"{% endif %}>Home</a>
+    <a href="/dashboard" {% if request.path=='/dashboard' %}class="active"{% endif %}>Dashboard</a>
+    <a href="/predict"   {% if request.path=='/predict'   %}class="active"{% endif %}>Predict</a>
+    <a href="/students"  {% if request.path=='/students'  %}class="active"{% endif %}>Students</a>
+    <a href="/about"     {% if request.path=='/about'     %}class="active"{% endif %}>About</a>
+  </div>
+</nav>
+
+{% block content %}{% endblock %}
+
+<footer>
+  <p>🎓 EduPredict AI — Student Performance Prediction System &nbsp;|&nbsp; Built with Python, Flask &amp; Random Forest ML</p>
+</footer>
+</body>
+</html>

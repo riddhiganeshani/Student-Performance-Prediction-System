@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+{% block title %}Dashboard – EduPredict AI{% endblock %}
+
+{% block extra_head %}
+<style>
+.img-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 1.25rem; transition: border-color .3s;
+}
+.img-card:hover { border-color: var(--accent); }
+.img-card h3 { font-family:'Syne',sans-serif; font-weight:700; font-size:.95rem; margin-bottom:1rem; }
+.img-card img { width:100%; border-radius:10px; display:block; cursor:zoom-in; }
+.lightbox {
+  display:none; position:fixed; inset:0; z-index:999;
+  background:rgba(0,0,0,.85); align-items:center; justify-content:center;
+}
+.lightbox.open { display:flex; }
+.lightbox img { max-width:90vw; max-height:90vh; border-radius:12px; }
+.lightbox-close { position:absolute; top:1.5rem; right:1.5rem; font-size:2rem; cursor:pointer; color:#fff; }
+
+.tab-bar { display:flex; gap:.5rem; margin-bottom:2rem; flex-wrap:wrap; }
+.tab-btn {
+  padding:.5rem 1.2rem; border-radius:10px; border:1.5px solid var(--border);
+  background:transparent; color:var(--muted); cursor:pointer;
+  font-family:'DM Sans',sans-serif; font-size:.88rem; font-weight:600;
+  transition:all .2s;
+}
+.tab-btn.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+.tab-content { display:none; }
+.tab-content.active { display:block; }
+
+.report-table td:first-child { font-weight:600; color:var(--text); }
+.score-bar-row td { vertical-align:middle; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container page">
+  <div class="page-header fade-up">
+    <h1>📊 Analytics Dashboard</h1>
+    <p>Model performance metrics, EDA visualisations, and evaluation results.</p>
+  </div>
+
+  <!-- Metric Strip -->
+  {% if metrics %}
+  <div class="metric-grid mb-3 fade-up delay-1">
+    <div class="metric-card">
+      <div class="metric-label">Grade Accuracy</div>
+      <div class="metric-value">{{ (metrics.grade_accuracy*100)|round(1) }}%</div>
+      <div class="metric-sub">5-class (A/B/C/D/F)</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Grade AUC</div>
+      <div class="metric-value">{{ metrics.grade_auc }}</div>
+      <div class="metric-sub">One-vs-Rest ROC</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Pass/Fail Acc</div>
+      <div class="metric-value">{{ (metrics.pass_accuracy*100)|round(1) }}%</div>
+      <div class="metric-sub">Binary classifier</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Pass/Fail AUC</div>
+      <div class="metric-value">{{ metrics.pass_auc }}</div>
+      <div class="metric-sub">ROC-AUC score</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Score MAE</div>
+      <div class="metric-value">{{ metrics.regression_mae }}</div>
+      <div class="metric-sub">Mean Absolute Error</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">R² Score</div>
+      <div class="metric-value">{{ metrics.regression_r2 }}</div>
+      <div class="metric-sub">Regression fit</div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Tabs -->
+  <div class="tab-bar fade-up delay-2">
+    <button class="tab-btn active" onclick="switchTab('eda')">📈 EDA Plots</button>
+    <button class="tab-btn" onclick="switchTab('evaluation')">🎯 Model Evaluation</button>
+    <button class="tab-btn" onclick="switchTab('report')">📋 Classification Report</button>
+  </div>
+
+  <!-- EDA Tab -->
+  <div id="tab-eda" class="tab-content active fade-up delay-3">
+    <div class="grid-2">
+      {% if imgs.grade_dist %}
+      <div class="img-card">
+        <h3>📊 Grade Distribution</h3>
+        <img src="data:image/png;base64,{{ imgs.grade_dist }}" alt="Grade Distribution" onclick="openLightbox(this)"/>
+      </div>
+      {% endif %}
+      {% if imgs.score_dist %}
+      <div class="img-card">
+        <h3>📉 Score Distribution</h3>
+        <img src="data:image/png;base64,{{ imgs.score_dist }}" alt="Score Distribution" onclick="openLightbox(this)"/>
+      </div>
+      {% endif %}
+      {% if imgs.study_score %}
+      <div class="img-card">
+        <h3>📚 Study Hours vs Final Score</h3>
+        <img src="data:image/png;base64,{{ imgs.study_score }}" alt="Study vs Score" onclick="openLightbox(this)"/>
+      </div>
+      {% endif %}
+      {% if imgs.corr_heatmap %}
+      <div class="img-card" style="grid-column:span 1">
+        <h3>🌡️ Correlation Heatmap</h3>
+        <img src="data:image/png;base64,{{ imgs.corr_heatmap }}" alt="Correlation" onclick="openLightbox(this)"/>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Evaluation Tab -->
+  <div id="tab-evaluation" class="tab-content">
+    <div class="grid-2">
+      {% if imgs.cm_grade %}
+      <div class="img-card">
+        <h3>🎯 Confusion Matrix – Grade (A/B/C/D/F)</h3>
+        <img src="data:image/png;base64,{{ imgs.cm_grade }}" alt="Confusion Matrix Grade" onclick="openLightbox(this)"/>
+      </div>
+      {% endif %}
+      {% if imgs.cm_pass %}
+      <div class="img-card">
+        <h3>✅ Confusion Matrix – Pass / Fail</h3>
+        <img src="data:image/png;base64,{{ imgs.cm_pass }}" alt="Confusion Matrix Pass" onclick="openLightbox(this)"/>
+      </div>
+      {% endif %}
+      {% if imgs.feat_imp %}
+      <div class="img-card" style="grid-column:span 2">
+        <h3>⭐ Feature Importance</h3>
+        <img src="data:image/png;base64,{{ imgs.feat_imp }}" alt="Feature Importance" onclick="openLightbox(this)"/>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Report Tab -->
+  <div id="tab-report" class="tab-content">
+    {% if metrics and metrics.grade_report %}
+    <div class="card">
+      <div class="card-title">📋 Per-Class Metrics – Grade Classifier</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Grade</th>
+              <th>Precision</th>
+              <th>Recall</th>
+              <th>F1 Score</th>
+              <th>Support</th>
+              <th>F1 Bar</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for label in ['A','B','C','D','F'] %}
+            {% set row = metrics.grade_report[label] %}
+            <tr class="score-bar-row">
+              <td><span class="badge badge-info">{{ label }}</span></td>
+              <td>{{ (row.precision * 100)|round(1) }}%</td>
+              <td>{{ (row.recall * 100)|round(1) }}%</td>
+              <td>{{ (row['f1-score'] * 100)|round(1) }}%</td>
+              <td>{{ row.support|int }}</td>
+              <td style="min-width:120px">
+                <div class="progress">
+                  <div class="progress-fill" style="width:{{ (row['f1-score']*100)|round(1) }}%; background:var(--accent);"></div>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+            <tr>
+              <td><strong>Macro Avg</strong></td>
+              <td>{{ (metrics.grade_report['macro avg'].precision * 100)|round(1) }}%</td>
+              <td>{{ (metrics.grade_report['macro avg'].recall * 100)|round(1) }}%</td>
+              <td>{{ (metrics.grade_report['macro avg']['f1-score'] * 100)|round(1) }}%</td>
+              <td>{{ metrics.test_samples }}</td>
+              <td></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mt-2">
+        <div class="card-title mt-2">🔢 Overall Stats</div>
+        <div class="metric-grid">
+          <div class="metric-card">
+            <div class="metric-label">Train Samples</div>
+            <div class="metric-value">{{ metrics.train_samples }}</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Test Samples</div>
+            <div class="metric-value">{{ metrics.test_samples }}</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Total Features</div>
+            <div class="metric-value">{{ metrics.total_features }}</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">GB Accuracy</div>
+            <div class="metric-value">{{ (metrics.gb_accuracy*100)|round(1) }}%</div>
+            <div class="metric-sub">Gradient Boosting</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <span class="lightbox-close">✕</span>
+  <img id="lightbox-img" src="" alt=""/>
+</div>
+
+<script>
+function switchTab(name) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.target.classList.add('active');
+}
+function openLightbox(img) {
+  document.getElementById('lightbox-img').src = img.src;
+  document.getElementById('lightbox').classList.add('open');
+}
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+}
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeLightbox(); });
+</script>
+{% endblock %}
